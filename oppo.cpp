@@ -89,12 +89,10 @@ files createfiles(const std::string& description) {
     return files(filename, creation_date, size);
 }
 
-int main() {
-    setlocale(0, "ru");
-    std::ifstream inputFile("in.txt");
+std::vector<files> readFiles(const std::string& filename) {
+    std::ifstream inputFile(filename);
     if (!inputFile.is_open()) {
-        std::cerr << "Error: Не удалось открыть файл 'in.txt'.\n";
-        return 1;
+        throw std::runtime_error("Не удалось открыть файл '" + filename + "'.");
     }
 
     std::vector<files> fileList;
@@ -110,7 +108,26 @@ int main() {
         }
     }
 
-    inputFile.close();
+    return fileList;
+}
+
+void displayFiles(const std::vector<files>& fileList) {
+    for (const auto& file : fileList) {
+        file.display(std::cout);
+    }
+}
+
+int main() {
+    setlocale(0, "ru");
+
+    std::vector<files> fileList;
+    try {
+        fileList = readFiles("in.txt");
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << "\n";
+        return 1;
+    }
 
     int choice;
     std::cout << "Выберите метод сортировки:\n"
@@ -127,23 +144,16 @@ int main() {
         sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
             return a.getSize() < b.getSize(); // Сортировка по размеру от большего к меньшему  
             });
-        for (const auto& file : fileList) {
-            file.display(std::cout); // Выводим на экран  
-        }
+        displayFiles(fileList);
         break;
     case DateSort:
         sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
             return mktime(const_cast<tm*>(&a.getCreationDate())) < mktime(const_cast<tm*>(&b.getCreationDate())); // Сортировка по дате создания  
             });
-        for (const auto& file : fileList) {
-            file.display(std::cout); // Выводим на экран  
-        }
+        displayFiles(fileList);
         break;
     case NonSort:
-        for (const auto& file : fileList) {
-            file.display(std::cout); // Выводим на экран  
-        }
-        // Выводим в том порядке, в каком есть  
+        displayFiles(fileList);
         break;
     case TimeRange:
     {
@@ -171,9 +181,7 @@ int main() {
         }
         else {
             std::cout << "Список файлов, созданных в диапазоне дат " << start_date_str << " - " << end_date_str << ":" << std::endl;
-            for (const auto& file : filteredFileList) {
-                file.display(std::cout);
-            }
+            displayFiles(filteredFileList);
         }
         break;
     }
@@ -200,9 +208,7 @@ int main() {
         }
         else {
             std::cout << "Список файлов, созданных в диапазоне размеров " << start_size << " - " << end_size << ":" << std::endl;
-            for (const auto& file : filteredFileList) {
-                file.display(std::cout);
-            }
+            displayFiles(filteredFileList);
         }
         break;
     }
