@@ -117,6 +117,20 @@ void displayFiles(const std::vector<files>& fileList) {
     }
 }
 
+void sortFilesBySize(std::vector<files>& fileList) {
+    std::sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
+        return a.getSize() > b.getSize();
+        });
+}
+
+void sortFilesByDate(std::vector<files>& fileList) {
+    std::sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
+        tm firstDate = a.getCreationDate();
+        tm secondDate = b.getCreationDate();
+        return mktime(&firstDate) < mktime(&secondDate);
+        });
+}
+
 int main() {
     setlocale(0, "ru");
 
@@ -141,15 +155,11 @@ int main() {
 
     switch (choice) {
     case SizeSort:
-        sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
-            return a.getSize() < b.getSize(); // Сортировка по размеру от большего к меньшему  
-            });
+        sortFilesBySize(fileList);
         displayFiles(fileList);
         break;
     case DateSort:
-        sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
-            return mktime(const_cast<tm*>(&a.getCreationDate())) < mktime(const_cast<tm*>(&b.getCreationDate())); // Сортировка по дате создания  
-            });
+        sortFilesByDate(fileList);
         displayFiles(fileList);
         break;
     case NonSort:
