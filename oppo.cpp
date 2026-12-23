@@ -131,6 +131,43 @@ void sortFilesByDate(std::vector<files>& fileList) {
         });
 }
 
+time_t toTimeT(const tm& date) {
+    tm dateCopy = date;
+    return mktime(&dateCopy);
+}
+
+std::vector<files> filterFilesByDateRange(const std::vector<files>& fileList,
+                                          const tm& startDate,
+                                          const tm& endDate) {
+    std::vector<files> filteredFileList;
+    const time_t startTime = toTimeT(startDate);
+    const time_t endTime = toTimeT(endDate);
+
+    for (const auto& file : fileList) {
+        const time_t fileTime = toTimeT(file.getCreationDate());
+        if (fileTime >= startTime && fileTime <= endTime) {
+            filteredFileList.push_back(file);
+        }
+    }
+
+    return filteredFileList;
+}
+
+std::vector<files> filterFilesBySizeRange(const std::vector<files>& fileList,
+                                          int startSize,
+                                          int endSize) {
+    std::vector<files> filteredFileList;
+
+    for (const auto& file : fileList) {
+        const int size = file.getSize();
+        if (size >= startSize && size <= endSize) {
+            filteredFileList.push_back(file);
+        }
+    }
+
+    return filteredFileList;
+}
+
 int main() {
     setlocale(0, "ru");
 
@@ -176,14 +213,8 @@ int main() {
         tm start_date = parseDate(start_date_str);
         tm end_date = parseDate(end_date_str);
 
-        // Фильтрация файлов по дате
-        std::vector<files> filteredFileList;
-        for (const auto& file : fileList) {
-            tm fileDate = file.getCreationDate();
-            if (mktime(&fileDate) >= mktime(&start_date) && mktime(&fileDate) <= mktime(&end_date)) {
-                filteredFileList.push_back(file);
-            }
-        }
+        std::vector<files> filteredFileList =
+            filterFilesByDateRange(fileList, start_date, end_date);
 
         // Вывод отфильтрованных файлов
         if (filteredFileList.empty()) {
@@ -203,14 +234,8 @@ int main() {
         std::cout << "Введите конечный размер файла: ";
         std::cin >> end_size;
 
-        // Фильтрация файлов по дате
-        std::vector<files> filteredFileList;
-        for (const auto& file : fileList) {
-            int size = file.getSize();
-            if ((size) >= (start_size) && (size) <= (end_size)) {
-                filteredFileList.push_back(file);
-            }
-        }
+        std::vector<files> filteredFileList =
+            filterFilesBySizeRange(fileList, start_size, end_size);
 
         // Вывод отфильтрованных файлов
         if (filteredFileList.empty()) {
