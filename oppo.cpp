@@ -36,6 +36,12 @@ public:
     }
 };
 
+enum Choice {
+    SizeSort,
+    DateSort,
+    NonSort
+};
+
 tm parseDate(const std::string& dateStr) {
     tm date = {};
     std::istringstream ss(dateStr);
@@ -84,7 +90,7 @@ int main() {
     std::ifstream inputFile("in.txt");
     if (!inputFile.is_open()) {
         std::cerr << "Error: Не удалось открыть файл 'in.txt'.\n";
-       return 1;
+        return 1;
     }
 
     std::vector<files> fileList;
@@ -94,44 +100,49 @@ int main() {
         try {
             files obj = createfiles(description);
             fileList.push_back(obj);
-	    }
+        }
         catch (const std::exception& e) {
-	        std::cerr << "Error: " << e.what() << "\n";
-	    }
-	}
-	
+            std::cerr << "Error: " << e.what() << "\n";
+        }
+    }
+
     inputFile.close();
-	
+
     int choice;
-    std::cout << "Выберите метод сортировки:\n";
-    std::cout << "1) По размеру файла (largest to smallest)\n";
-    std::cout << "2) По дате создания\n";
-    std::cout << "3) Без сортировки\n";
-    std::cout << "Выберите цифру (1-3): ";
+    std::cout << "Выберите метод сортировки:\n"
+        << "0)По размеру файла (largest to smallest)\n"
+        << "1) По дате создания\n"
+        << "2) Без сортировки\n"
+        << "Выберите цифру (0-2): ";
     std::cin >> choice;
 
     switch (choice) {
-    case 1:
+    case SizeSort:
         sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
-           return a.getSize() < b.getSize(); // Сортировка по размеру от большего к меньшему  
-        });
+            return a.getSize() < b.getSize(); // Сортировка по размеру от большего к меньшему  
+            });
+        for (const auto& file : fileList) {
+            file.display(std::cout); // Выводим на экран  
+        }
         break;
-    case 2:
+    case DateSort:
         sort(fileList.begin(), fileList.end(), [](const files& a, const files& b) {
-           return mktime(const_cast<tm*>(&a.getCreationDate())) < mktime(const_cast<tm*>(&b.getCreationDate())); // Сортировка по дате создания  
-        });
-       break;
-    case 3:
-       // Выводим в том порядке, в каком есть  
+            return mktime(const_cast<tm*>(&a.getCreationDate())) < mktime(const_cast<tm*>(&b.getCreationDate())); // Сортировка по дате создания  
+            });
+        for (const auto& file : fileList) {
+            file.display(std::cout); // Выводим на экран  
+        }
+        break;
+    case NonSort:
+        for (const auto& file : fileList) {
+            file.display(std::cout); // Выводим на экран  
+        }
+        // Выводим в том порядке, в каком есть  
         break;
     default:
         std::cout << "Такого числа нет в списке.\n";
-	    return 1;
+        return 1;
     }
 
-
-    for (const auto& file : fileList) {
-       file.display(std::cout); // Выводим на экран  
-    }
     return 0;
 }
