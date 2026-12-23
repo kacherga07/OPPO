@@ -1,31 +1,29 @@
-#include <iostream>  
 #include <sstream>  
+#include <iostream>
 #include <fstream>  
 #include <string>  
 #include <ctime>  
 #include <iomanip>  
 #include <vector>  
-#include <algorithm>  
-
-using namespace std;
+#include <algorithm>
 
 class files {
 private:
-    string file_name;
+    std::string file_name;
     tm creation_date; // Используем tm для хранения даты  
     int size;
 
 public:
-    files(const string& filename, const tm& creation_date, int size)
+    files(const std::string& filename, const tm& creation_date, int size)
         : file_name(filename), creation_date(creation_date), size(size) {}
 
-    void display(ostream& os) const { // Используем ostream для переменной вывода  
+    void display(std::ostream& os) const { // Используем ostream для переменной вывода  
         os << "Имя файла: " << file_name << "\t";
-        os << "Дата создания: " << put_time(&creation_date, "%Y.%m.%d") << "\t";
-        os << "Размер: " << size << " Байт" << endl;
+        os << "Дата создания: " << std::put_time(&creation_date, "%Y.%m.%d") << "\t";
+        os << "Размер: " << size << " Байт" << std::endl;
     }
 
-    const string& getFilename() const {
+    const std::string& getFilename() const {
         return file_name;
     }
 
@@ -38,22 +36,22 @@ public:
     }
 };
 
-tm parseDate(const string& dateStr) {
+tm parseDate(const std::string& dateStr) {
     tm date = {};
-    istringstream ss(dateStr);
-    ss >> get_time(&date, "%Y.%m.%d");
+    std::istringstream ss(dateStr);
+    ss >> std::get_time(&date, "%Y.%m.%d");
     if (ss.fail()) {
-        throw runtime_error("Неправильный формат даты");
+        throw std::runtime_error("Неправильный формат даты");
     }
     return date;
 }
 
-files createfiles(const string& description) {
-    istringstream stream(description);
-    string filename;
-    string dateStr;
+files createfiles(const std::string& description) {
+    std::istringstream stream(description);
+    std::string filename;
+    std::string dateStr;
     int size = 0;
-    string temp;
+    std::string temp;
 
     bool filenameSet = false;
     bool dateSet = false;
@@ -64,7 +62,7 @@ files createfiles(const string& description) {
             filename = temp.substr(1, temp.size() - 2); // Удаляем кавычки   
             filenameSet = true;
         }
-        else if (temp.find('.') != string::npos && temp.size() <= 10) {
+        else if (temp.find('.') != std::string::npos && temp.size() <= 10) {
             dateStr = temp;
             dateSet = true;
         }
@@ -75,7 +73,7 @@ files createfiles(const string& description) {
     }
 
     if (!filenameSet or !dateSet or !sizeSet or size <= 0) {
-        throw runtime_error("Invalid object description");
+        throw std::runtime_error("Invalid object description");
     }
 
     tm creation_date = parseDate(dateStr);
@@ -83,34 +81,34 @@ files createfiles(const string& description) {
 }
 
 int main() {
-    ifstream inputFile("in.txt");
+    std::ifstream inputFile("in.txt");
     if (!inputFile.is_open()) {
-        cerr << "Error: Не удалось открыть файл 'in.txt'.\n";
+        std::cerr << "Error: Не удалось открыть файл 'in.txt'.\n";
        return 1;
     }
 
-    vector<files> fileList;
-    string description;
+    std::vector<files> fileList;
+    std::string description;
 
     while (getline(inputFile, description)) {
         try {
             files obj = createfiles(description);
             fileList.push_back(obj);
 	    }
-        catch (const exception& e) {
-	        cerr << "Error: " << e.what() << "\n";
+        catch (const std::exception& e) {
+	        std::cerr << "Error: " << e.what() << "\n";
 	    }
 	}
 	
     inputFile.close();
 	
     int choice;
-    cout << "Выберите метод сортировки:\n";
-    cout << "1) По размеру файла (largest to smallest)\n";
-    cout << "2) По дате создания\n";
-    cout << "3) Без сортировки\n";
-    cout << "Выберите цифру (1-3): ";
-    cin >> choice;
+    std::cout << "Выберите метод сортировки:\n";
+    std::cout << "1) По размеру файла (largest to smallest)\n";
+    std::cout << "2) По дате создания\n";
+    std::cout << "3) Без сортировки\n";
+    std::cout << "Выберите цифру (1-3): ";
+    std::cin >> choice;
 
     switch (choice) {
     case 1:
@@ -127,13 +125,13 @@ int main() {
        // Выводим в том порядке, в каком есть  
         break;
     default:
-        cout << "Такого числа нет в списке.\n";
+        std::cout << "Такого числа нет в списке.\n";
 	    return 1;
     }
 
 
     for (const auto& file : fileList) {
-       file.display(cout); // Выводим на экран  
+       file.display(std::cout); // Выводим на экран  
     }
     return 0;
 }
