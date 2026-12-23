@@ -23,6 +23,7 @@ public:
         os << "Размер: " << size << " Байт" << std::endl;
     }
 
+
     const std::string& getFilename() const {
         return file_name;
     }
@@ -40,7 +41,8 @@ enum Choice {
     SizeSort,
     DateSort,
     NonSort,
-    TimeRange
+    TimeRange,
+    SizeRange
 };
 
 tm parseDate(const std::string& dateStr) {
@@ -88,6 +90,7 @@ files createfiles(const std::string& description) {
 }
 
 int main() {
+    setlocale(0, "ru");
     std::ifstream inputFile("in.txt");
     if (!inputFile.is_open()) {
         std::cerr << "Error: Не удалось открыть файл 'in.txt'.\n";
@@ -115,7 +118,8 @@ int main() {
         << "1) По дате создания\n"
         << "2) Без сортировки\n"
         << "3) Вывод по временному промежутку\n"
-        << "Выберите цифру (0-3): ";
+        << "4) Вывод по промежутку размеров\n"
+        << "Выберите цифру (0-4): ";
     std::cin >> choice;
 
     switch (choice) {
@@ -173,6 +177,35 @@ int main() {
         }
         break;
     }
+    case SizeRange:
+    {
+        int start_size, end_size;
+        std::cout << "Введите начальный размер файла: ";
+        std::cin >> start_size;
+        std::cout << "Введите конечный размер файла: ";
+        std::cin >> end_size;
+
+        // Фильтрация файлов по дате
+        std::vector<files> filteredFileList;
+        for (const auto& file : fileList) {
+            int size = file.getSize();
+            if ((size) >= (start_size) && (size) <= (end_size)) {
+                filteredFileList.push_back(file);
+            }
+        }
+
+        // Вывод отфильтрованных файлов
+        if (filteredFileList.empty()) {
+            std::cout << "Файлов, созданных в указанном диапазоне размеров, нет.\n";
+        }
+        else {
+            std::cout << "Список файлов, созданных в диапазоне размеров " << start_size << " - " << end_size << ":" << std::endl;
+            for (const auto& file : filteredFileList) {
+                file.display(std::cout);
+            }
+        }
+        break;
+    }
     default:
         std::cout << "Такого числа нет в списке.\n";
         return 1;
@@ -180,3 +213,4 @@ int main() {
 
     return 0;
 }
+
