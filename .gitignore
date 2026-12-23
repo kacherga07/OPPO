@@ -1,0 +1,22 @@
+# Compiled binaries
+*.exe
+
+# Common C/C++ build artifacts
+*.o
+*.obj
+*.out
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+
+# Build directories
+build/
+cmake-build-*/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
