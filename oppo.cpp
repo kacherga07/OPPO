@@ -39,7 +39,8 @@ public:
 enum Choice {
     SizeSort,
     DateSort,
-    NonSort
+    NonSort,
+    TimeRange
 };
 
 tm parseDate(const std::string& dateStr) {
@@ -113,7 +114,8 @@ int main() {
         << "0)По размеру файла (largest to smallest)\n"
         << "1) По дате создания\n"
         << "2) Без сортировки\n"
-        << "Выберите цифру (0-2): ";
+        << "3) Вывод по временному промежутку\n"
+        << "Выберите цифру (0-3): ";
     std::cin >> choice;
 
     switch (choice) {
@@ -139,6 +141,38 @@ int main() {
         }
         // Выводим в том порядке, в каком есть  
         break;
+    case TimeRange:
+    {
+        std::string start_date_str, end_date_str;
+        std::cout << "Введите начальную дату (ГГГГ.ММ.ДД): ";
+        std::cin >> start_date_str;
+        std::cout << "Введите конечную дату (ГГГГ.ММ.ДД): ";
+        std::cin >> end_date_str;
+
+        tm start_date = parseDate(start_date_str);
+        tm end_date = parseDate(end_date_str);
+
+        // Фильтрация файлов по дате
+        std::vector<files> filteredFileList;
+        for (const auto& file : fileList) {
+            tm fileDate = file.getCreationDate();
+            if (mktime(&fileDate) >= mktime(&start_date) && mktime(&fileDate) <= mktime(&end_date)) {
+                filteredFileList.push_back(file);
+            }
+        }
+
+        // Вывод отфильтрованных файлов
+        if (filteredFileList.empty()) {
+            std::cout << "Файлов, созданных в указанном диапазоне дат, нет.\n";
+        }
+        else {
+            std::cout << "Список файлов, созданных в диапазоне дат " << start_date_str << " - " << end_date_str << ":" << std::endl;
+            for (const auto& file : filteredFileList) {
+                file.display(std::cout);
+            }
+        }
+        break;
+    }
     default:
         std::cout << "Такого числа нет в списке.\n";
         return 1;
